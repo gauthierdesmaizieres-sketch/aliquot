@@ -113,3 +113,13 @@ language sql stable security definer set search_path = ''
 as $$ select email from public.team where public.is_team() order by email $$;
 revoke execute on function public.team_members() from public, anon;
 grant execute on function public.team_members() to authenticated;
+
+-- Weihnachtsputz (labo3d.html) : qui nettoie quelle hotte. Une ligne par hotte, équipe seulement.
+create table if not exists public.putz (
+  num text primary key,
+  who text[] not null default '{}',
+  updated_at timestamptz not null default now()
+);
+alter table public.putz enable row level security;
+drop policy if exists team_all on public.putz;
+create policy team_all on public.putz for all to authenticated using (public.is_team()) with check (public.is_team());
