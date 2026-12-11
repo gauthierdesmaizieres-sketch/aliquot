@@ -100,6 +100,8 @@ const B130_BENCH=[[545,683,587,605],[592,635,630,700],[484,500,640,700],[725,770
 const B130_ISLAND=[[527,567,402,472],[595,635,402,472],[662,702,402,472],[525,566,630,707],[661,702,630,707],[795,833,630,707],[930,968,630,707]];
 const B130_TALL=[[525,700,569,583],[795,960,569,583]];
 const B130_SHELF=[[820,835,445,515],[930,945,445,515],[840,928,505,518],[1000,1015,380,475]];
+// Frigos de 130.324 (vidéo 071305) : 3 combinés frigo-congélateur au mur est, 1 frigo haut et 1 frigo bas au mur ouest. [x0,x1,y0,y1,hauteur m]
+const B130_FRIDGE=[[1002,1015,482,495,1.85],[1002,1015,495,508,1.85],[1002,1015,508,521,1.85],[952,965,484,497,1.6],[952,965,508,521,.85]];
 const B130_DESK=[[520,746,1],[600,746,1],[680,746,1],[800,746,1],[880,746,1],[960,746,1],[820,358,-1],[890,358,-1]];
 const B130_ROOMS=[['130.301 Sitzungszimmer',325,425],['130.312 Büro',445,430],['130.314 Labor',615,385],['130.316 Labor',778,450],['130.318 Labor',870,395],['130.320 Labor',870,500],['130.322 Chemielager',975,450],
   ['130.302 Büro',298,600],['130.304 Büro',280,745],['130.306 Korridor',420,560],['130.309 Korridor',360,745],['130.310 Korridor',650,545],['130.315 Labor',635,740],['130.317 Labor',905,740],['130.308 Treppenhaus',450,600],['140.301 Korridor',1110,548],['140.302 Pausenraum',1100,690]];
@@ -203,6 +205,9 @@ function fhood([x0,x1,y0,y1],face){const cx=mx((x0+x1)/2),cz=mz((y0+y1)/2),w=(x1
 function island130([x0,x1,y0,y1]){blk(x0,x1,y0,y1,0,.86,mat.white,true);blk(x0,x1,y0,y1,.86,.9,mat.top);const cx=(x0+x1)/2,cy=(y0+y1)/2;
   if(y1-y0>x1-x0){blk(cx-1,cx+1,y0+4,y1-4,.9,1.9,mat.frame);for(const h of[1.35,1.85])blk(cx-7,cx+7,y0+4,y1-4,h,h+.03,mat.metal)}
   else{blk(x0+4,x1-4,cy-1,cy+1,.9,1.9,mat.frame);for(const h of[1.35,1.85])blk(x0+4,x1-4,cy-7,cy+7,h,h+.03,mat.metal)}}
+// Frigo blanc ; face = +1 (porte vers l'est) ou -1 (vers l'ouest). Joint porte/congélateur si haut.
+function fridge([x0,x1,y0,y1],h,face){blk(x0,x1,y0,y1,0,h,mat.white,true);const fx=face>0?x1+.3:x0-.3,cz=mz((y0+y1)/2),d=(y1-y0)/S;
+  box(.02,.04,d*.9,mat.dark,mx(fx),h-.06,cz);if(h>1.2)box(.02,.015,d*.95,mat.frame,mx(fx),.6,cz);box(.03,h*.35,.03,mat.frame,mx(fx),h*.6,cz+d*.38)}
 function extinguisher(xp,yp){cyl(.09,.55,mat.red,mx(xp),.3,mz(yp))}
 // Îlot mobile à tiroirs (w le long de x, d le long de y, en m).
 function island(xc,yc,w=1.2,d=.7){const x=mx(xc),z=mz(yc);box(w-.06,.75,d-.06,mat.white,x,.47,z);box(w,.04,d,mat.top,x,.9,z);
@@ -246,6 +251,7 @@ function build(){
   for(const b of B130_TALL)blk(...TB(b),0,2.2,mat.white,true);
   for(const b of B130_SHELF)shelf(...TB(b));
   for(const[x,y,f]of B130_DESK)desk(X(x),Y(y),f);
+  for(const[x0,x1,y0,y1,h]of B130_FRIDGE)fridge(TB([x0,x1,y0,y1]),h,x0>990?-1:1);
   for(const b of[[290,360,392,412],[1138,1162,600,650]]){blk(...TB(b),0,.74,mat.white,true);blk(...TB(b),.74,.78,mat.top)}
   stairs(Y(690),Y(610),X(415),X(447),10,0,true);stairs(Y(610),Y(690),X(448),X(480),10,1.65,true);
   for(const[t,cx,cy]of B130_ROOMS)floorText(t,'#5b6670',X(cx-48),X(cx+48),Y(cy));
